@@ -3,40 +3,49 @@ const OrderModel = require("./models/order.model");
 const Order = require("../../../../domain/entities/order.entity");
 
 class OrderMongoRepository extends OrderRepository {
+  
   async getAll() {
-    const orders = await OrderModel.find().populate("items.productId", "_id imageUrl");
-    return orders.map(
-      (o) =>
-        new Order(
-          o._id.toString(),
-          o.customerName,
-          o.items.map((item) => ({
-            productId: item.productId?.toString(),
-            name: item.name,
-            price: item.price,
-            quantity: item.quantity,
-            subtotal: item.subtotal,
-          })),
-          o.total,
-          o.paymentType,
-          o.createdAt,
-          o.updatedAt
-        )
+    const orders = await OrderModel.find()
+      .populate("items.productId", "_id imageUrl");
+
+    return orders.map((o) =>
+      new Order(
+        o._id.toString(),
+        o.customerName,
+        o.items.map((item) => ({
+          productId: item.productId?._id?.toString() || item.productId?.toString(),
+          producto: item.producto,
+          descripcion: item.descripcion,
+          cantidad: item.cantidad,
+          precio: item.precio,
+          descuento: item.descuento,
+          totalItem: item.totalItem,
+        })),
+        o.total,
+        o.paymentType,
+        o.createdAt,
+        o.updatedAt
+      )
     );
   }
 
   async getById(id) {
-    const order = await OrderModel.findById(id).populate("items.productId");
+    const order = await OrderModel.findById(id)
+      .populate("items.productId", "_id imageUrl");
+    
     if (!order) return null;
+
     return new Order(
       order._id.toString(),
       order.customerName,
       order.items.map((item) => ({
-        productId: item.productId?.toString(),
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        subtotal: item.subtotal,
+        productId: item.productId?._id?.toString() || item.productId?.toString(),
+        producto: item.producto,
+        descripcion: item.descripcion,
+        cantidad: item.cantidad,
+        precio: item.precio,
+        descuento: item.descuento,
+        totalItem: item.totalItem,
       })),
       order.total,
       order.paymentType,
@@ -50,25 +59,30 @@ class OrderMongoRepository extends OrderRepository {
       customerName: orderEntity.customerName,
       items: orderEntity.items.map((item) => ({
         productId: item.productId,
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        subtotal: item.subtotal,
+        producto: item.producto,
+        descripcion: item.descripcion,
+        cantidad: item.cantidad,
+        precio: item.precio,
+        descuento: item.descuento,
+        totalItem: item.totalItem,
       })),
       total: orderEntity.total,
       paymentType: orderEntity.paymentType,
     });
 
     const savedOrder = await newOrder.save();
+
     return new Order(
       savedOrder._id.toString(),
       savedOrder.customerName,
       savedOrder.items.map((item) => ({
         productId: item.productId?.toString(),
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        subtotal: item.subtotal,
+        producto: item.producto,
+        descripcion: item.descripcion,
+        cantidad: item.cantidad,
+        precio: item.precio,
+        descuento: item.descuento,
+        totalItem: item.totalItem,
       })),
       savedOrder.total,
       savedOrder.paymentType,
@@ -84,10 +98,12 @@ class OrderMongoRepository extends OrderRepository {
         customerName: orderEntity.customerName,
         items: orderEntity.items.map((item) => ({
           productId: item.productId,
-          name: item.name,
-          price: item.price,
-          quantity: item.quantity,
-          subtotal: item.subtotal,
+          producto: item.producto,
+          descripcion: item.descripcion,
+          cantidad: item.cantidad,
+          precio: item.precio,
+          descuento: item.descuento,
+          totalItem: item.totalItem,
         })),
         total: orderEntity.total,
         paymentType: orderEntity.paymentType,
@@ -96,15 +112,18 @@ class OrderMongoRepository extends OrderRepository {
     );
 
     if (!updatedOrder) return null;
+
     return new Order(
       updatedOrder._id.toString(),
       updatedOrder.customerName,
       updatedOrder.items.map((item) => ({
         productId: item.productId?.toString(),
-        name: item.name,
-        price: item.price,
-        quantity: item.quantity,
-        subtotal: item.subtotal,
+        producto: item.producto,
+        descripcion: item.descripcion,
+        cantidad: item.cantidad,
+        precio: item.precio,
+        descuento: item.descuento,
+        totalItem: item.totalItem,
       })),
       updatedOrder.total,
       updatedOrder.paymentType,

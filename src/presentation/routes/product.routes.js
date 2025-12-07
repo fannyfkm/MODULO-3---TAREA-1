@@ -1,22 +1,20 @@
 const { Router } = require('express');
-const ProductController = require('../controller/product.controller');
-// const authenticateToken = require('../middlewares/auth.middleware');
-// const isAdmin = require('../middlewares/admin.middleware');
+const OrderController = require('../controller/order.controller');
 
-// Esta es la "Inyección de Dependencias" manual
-const ProductService = require('../../aplication/use-cases/product.service');
+// Inyección de dependencias
+const OrderService = require('../../application/services/order.service');
+const OrderMongoRepository = require('../../infrastructure/repositories/database/mongo/order.mongo.repository');
 
-const ProductMongoRepository = require('../../infrastructure/repositories/database/mongo/product.mongo.repository');
-const productRepository = new ProductMongoRepository();
-
-const productService = new ProductService(productRepository);
-const productController = new ProductController(productService);
+const orderRepository = new OrderMongoRepository();
+const orderService = new OrderService(orderRepository);
+const orderController = new OrderController(orderService);
 
 const router = Router();
-router.get('/', productController.getAll);
-router.get('/:id', productController.getById);
-router.post('/', productController.create);
-router.put('/:id', productController.update);
-router.delete('/:id', productController.delete);
+
+router.get('/', orderController.getAllOrders.bind(orderController));
+router.get('/:id', orderController.getOrderById.bind(orderController));
+router.post('/', orderController.createOrder.bind(orderController));
+router.put('/:id', orderController.updateOrder.bind(orderController));
+router.delete('/:id', orderController.deleteOrder.bind(orderController));
 
 module.exports = router;

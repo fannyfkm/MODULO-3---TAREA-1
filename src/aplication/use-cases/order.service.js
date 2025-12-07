@@ -1,4 +1,3 @@
-// application/services/order.service.js
 const Order = require("../../domain/entities/order.entity");
 
 class OrderService {
@@ -6,6 +5,7 @@ class OrderService {
     this.orderRepository = orderRepository;
   }
 
+  // Métodos públicos
   async getAllOrders() {
     return await this.orderRepository.getAll();
   }
@@ -15,49 +15,28 @@ class OrderService {
   }
 
   async createOrder(orderData) {
-    let total = 0;
-    // Calcular subtotales y total
-    orderData.items.forEach((item) => {
-      item.subtotal = item.price * item.quantity;
-    });
-
-    orderData.items.forEach((item) => {
-      item.subtotal = item.price * item.quantity;
-      total += item.subtotal;
-    });
-
-    orderData.total = total;
+    const processedData = this._calculateOrderTotals(orderData);
 
     const orderEntity = new Order(
       null,
-      orderData.customerName,
-      orderData.items,
-      orderData.total,
-      orderData.paymentType
+      processedData.customerName,
+      processedData.items,
+      processedData.total,
+      processedData.paymentType
     );
 
     return await this.orderRepository.create(orderEntity);
   }
 
   async updateOrder(id, orderData) {
-    let total = 0;
-    // Recalcular subtotales y total
-    orderData.items.forEach((item) => {
-      item.subtotal = item.price * item.quantity;
-    });
-
-    orderData.items.forEach((item) => {
-      item.subtotal = item.price * item.quantity;
-      total += item.subtotal;
-    });
-    orderData.total = total;
+    const processedData = this._calculateOrderTotals(orderData);
 
     const orderEntity = new Order(
       id,
-      orderData.customerName,
-      orderData.items,
-      orderData.total,
-      orderData.paymentType
+      processedData.customerName,
+      processedData.items,
+      processedData.total,
+      processedData.paymentType
     );
 
     return await this.orderRepository.update(id, orderEntity);
@@ -65,6 +44,20 @@ class OrderService {
 
   async deleteOrder(id) {
     return await this.orderRepository.delete(id);
+  }
+
+  // Método privado para evitar duplicación
+  _calculateOrderTotals(orderData) {
+    let total = 0;
+
+    const items = orderData.items.map((item) => {
+      const subtotal = item.price * item.quantity;
+      total += subtotal;
+
+      return { ...item, subtotal };
+    });
+
+    return { ...orderData, items, total };
   }
 }
 
